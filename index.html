@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحلیل جریان پول هوشمند</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="logo-section">
+            <h1>📊 تحلیل جریان پول هوشمند</h1>
+            <p class="subtitle">مقایسهٔ Open Interest در نمای کلی بازار و نماد منتخب</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">OI خرید</p>
+                <p class="stat-value positive" id="buyOI">0.000</p>
+                <p class="stat-change" id="buyOIChange">—</p>
+                <p class="stat-info">آخرین بروزرسانی: <span id="buyOILastUpdate">نامشخص</span></p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">OI فروش</p>
+                <p class="stat-value negative" id="sellOI">0.000</p>
+                <p class="stat-change" id="sellOIChange">—</p>
+                <p class="stat-info">آخرین بروزرسانی: <span id="sellOILastUpdate">نامشخص</span></p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">خالص OI</p>
+                <p class="stat-value" id="netOI">0.000</p>
+                <p class="stat-change" id="netOIChange">—</p>
+                <p class="stat-info">آخرین بروزرسانی: <span id="netOILastUpdate">نامشخص</span></p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">روند کلی بازار</p>
+                <p class="stat-value" id="marketTrend">منتظر داده...</p>
+                <p class="stat-info">بر اساس <span id="marketTrendDays">۰</span> روز</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <section class="main-column">
+            <div class="card large-card">
+                <div class="card-header">
+                    <h2>نمودار OI کل بازار</h2>
+                    <div class="chart-controls">
+                        <button class="chip-button active" data-days="7">۷ روز</button>
+                        <button class="chip-button" data-days="14">۱۴ روز</button>
+                        <button class="chip-button" data-days="21">۲۱ روز</button>
+                    </div>
+                </div>
+                <canvas id="marketChart"></canvas>
+                <div id="marketChartTooltip" class="tooltip"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>۱۰ نماد برتر حجمی (آخرین روز)</h2>
+                    <span class="card-subtitle" id="topVolumeDate">در حال بارگذاری...</span>
+                </div>
+                <div class="top-symbols-grid" id="topSymbols"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>نمودار OI نماد منتخب</h2>
+                    <div class="ma-controls">
+                        <label>دورهٔ MA نمودار نماد</label>
+                        <div class="chip-group">
+                            <button class="chip-button active" data-ma="2">۲ روزه</button>
+                            <button class="chip-button" data-ma="3">۳ روزه</button>
+                            <button class="chip-button" data-ma="4">۴ روزه</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="card-subtitle" id="symbolChartStatus">ابتدا نماد را از لیست انتخاب کنید</p>
+                <canvas id="symbolChart"></canvas>
+                <div id="symbolChartTooltip" class="tooltip"></div>
+            </div>
+        </section>
+
+        <aside class="side-column">
+            <div class="card">
+                <div class="card-header">
+                    <h2>جستجوی نماد</h2>
+                    <div class="input-wrapper">
+                        <input type="text" id="symbolSearch" placeholder="نماد را جستجو کنید...">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </div>
+                <div class="stats-summary">
+                    <div class="summary-item">
+                        <span class="label">میانگین اختلاف خریداران</span>
+                        <span class="value" id="avgBuy">0.000</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">میانگین اختلاف فروشندگان</span>
+                        <span class="value" id="avgSell">0.000</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">میانگین حجم ۷ روزه</span>
+                        <span class="value" id="avgVol7">0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">میانگین حجم ۲۱ روزه</span>
+                        <span class="value" id="avgVol21">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>لیست نمادها</h2>
+                    <span class="card-subtitle"><span id="symbolCount">۰</span> نماد</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>نماد</th>
+                                <th>P/M</th>
+                                <th>% اختلاف سقف اول</th>
+                                <th>ریسک</th>
+                                <th>میانگین حجم ۷ روزه</th>
+                                <th>میانگین حجم ۲۱ روزه</th>
+                            </tr>
+                        </thead>
+                        <tbody id="symbolsTableBody">
+                            <tr>
+                                <td colspan="6">در حال بارگذاری داده‌ها...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <p>آخرین بروزرسانی: <span id="lastUpdate">نامشخص</span></p>
+        <div class="footer-links">
+            <a href="https://iran-oi.github.io/">Iran OI Project</a>
+            <a href="mailto:info@iran-oi.ir">info@iran-oi.ir</a>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
